@@ -46,6 +46,18 @@ const realFs: FsPort = {
     await mkdir(join(path, ".."), { recursive: true });
     await writeFile(path, content);
   },
+  async appendFile(path, content) {
+    await mkdir(join(path, ".."), { recursive: true });
+    const { appendFile } = await import("node:fs/promises");
+    await appendFile(path, content);
+  },
+  async atomicWriteFile(path, content) {
+    const { rename } = await import("node:fs/promises");
+    await mkdir(join(path, ".."), { recursive: true });
+    const tmp = `${path}.tmp`;
+    await writeFile(tmp, content);
+    await rename(tmp, path);
+  },
   async exists(path) {
     try {
       await readFile(path);

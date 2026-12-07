@@ -57,6 +57,17 @@ export interface FsPort {
   readFile(path: string, options?: ReadFileOptions): Promise<string>;
   /** Write a file, creating parent directories as needed. */
   writeFile(path: string, content: string): Promise<void>;
+  /**
+   * Append to a file, creating it (and parent directories) when missing.
+   * Used for the append-only JSONL event log.
+   */
+  appendFile(path: string, content: string): Promise<void>;
+  /**
+   * Atomically replace the file at `path` with `content`: the content is
+   * written to a temporary file in the same directory and then renamed over
+   * the target, so readers never observe a partially written file.
+   */
+  atomicWriteFile(path: string, content: string): Promise<void>;
   /** Whether a path exists (file or directory). */
   exists(path: string): Promise<boolean>;
   /** Whether a path exists and is a directory. */
