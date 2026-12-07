@@ -38,7 +38,7 @@ Core lives in packages/core with no Node-only or DOM imports in the domain layer
 - [x] 3. Implement the Exec and Fs ports plus a git adapter (rev-parse, log, diff --name-only, status --porcelain) behind an injectable runner, tested against a fixture repo created in a tmp dir
 - [x] 4. Implement the proof resolver and verifier for git:sha, file:line, cmd:exit, and log:path#L12 refs, classifying each as verified | stale | broken, with tests asserting a broken ref fails verification
 - [x] 5. Implement the evidence collector that reads commits since the .handoff/last.json marker, changed files, and captured test command results into a draft Note object, with tests for first-run and incremental runs
-- [ ] 6. Implement the deterministic renderer for the three sections plus the Proof index appendix, with snapshot tests and a check that every rendered line ends with its proof link
+- [x] 6. Implement the deterministic renderer for the three sections plus the Proof index appendix, with snapshot tests and a check that every rendered line ends with its proof link
 - [ ] 7. Implement blocker rules requiring owner, unblock condition, and proof on any blocked line, flagging violations as UNPROVEN and making them fail verification; add tests for both pass and fail paths
 - [ ] 8. Implement the local store: append-only JSONL event log and last.json marker written atomically under .handoff/, with tests proving a second run reports only new work
 - [ ] 9. Implement the send adapters behind one Send port — clipboard, file write to HANDOFF.md, Obsidian wikilink export, and webhook/mailto — with an outbound allowlist and --dry-run as the default; test each with a fake transport
