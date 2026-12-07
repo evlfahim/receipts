@@ -49,9 +49,21 @@ npm run typecheck # type-check the workspace
 - All validators are hand-rolled (no zod) and return
   `ValidationResult<T>` (`{ ok, value } | { ok, errors }`) instead of throwing.
 
+## Ports and the git adapter (packages/core/src/ports.ts, git.ts)
+
+- `ExecPort` — run one command, get `{ exit, stdout, stderr }`; non-zero exits
+  are data, never thrown.
+- `FsPort` — readFile / writeFile / exists / isDirectory / listDir / mkdirp /
+  rmFile; the file surface the core needs.
+- `GitPort` — currentBranch, headSha, status (`--porcelain`), log,
+  diffNameOnly, and `collect()` returning a typed `GitEvidence` object.
+- `createGitAdapter(exec)` builds a GitPort over any ExecPort; non-zero git
+  exits throw `GitError` with stderr attached. Log parsing uses `\x1f`/`\x1e`
+  separators so subjects with any characters round-trip safely.
+
 ## Status
 
-Step 2 of 15: Claim / Proof / Section / Note types with hand-rolled validators
-and unit tests (accept, reject, malformed-ref cases) are in place. The evidence
-collector, proof verifier, renderer, send adapters, MCP server, and Obsidian
-wrapper are built in subsequent steps.
+Step 3 of 15: Exec/Fs/Git ports defined and the git adapter implemented behind
+an injectable runner, tested against a fixture repo created in the OS temp
+folder (53 tests passing). The evidence collector, proof verifier, renderer,
+send adapters, MCP server, and Obsidian wrapper are built in subsequent steps.

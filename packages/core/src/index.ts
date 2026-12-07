@@ -7,6 +7,8 @@
  */
 
 export * from "./types.js";
+export * from "./ports.js";
+export * from "./git.js";
 
 export const CORE_NAME = "@receipts/core";
 
