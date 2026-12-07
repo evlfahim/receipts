@@ -98,10 +98,26 @@ npm run typecheck # type-check the workspace
 - Deterministic: the same repo state, marker, timestamp, and command results
   produce byte-identical notes (asserted by tests).
 
+## Deterministic renderer (packages/core/src/render.ts)
+
+- `renderNote(note, options?)` renders a Note as markdown: the three fixed
+  sections (What changed / What's blocked / What to pick up) plus a Proof
+  index appendix. The same note always produces byte-identical output
+  (snapshot-tested).
+- Every rendered claim line ends with its proof link(s) —
+  `[git:<sha>](#proof-git-<sha>)` — and every link resolves to an anchored
+  entry in the Proof index (`proofAnchor` / `proofLink`); tests assert both
+  invariants over the full rendered document.
+- Blocked-claim metadata renders inline (`owner: … — unblock: …`), and
+  `unproven` claims are flagged `**UNPROVEN**` (blocker rules land in step 7).
+- `options.statuses` (keyed by canonical ref string) marks stale/broken refs
+  on their links (`⚠stale` / `✗broken`) so a verified note can be rendered
+  with its verification results.
+
 ## Status
 
-Step 5 of 15: evidence collector implemented — marker-aware git collection,
-captured test results, and a draft Note with proof refs on every claim,
-tested for first-run and incremental runs against a real fixture repo in the
-OS temp folder (95 tests passing). The renderer, send adapters, MCP server,
-and Obsidian wrapper are built in subsequent steps.
+Step 6 of 15: deterministic renderer implemented — three sections plus Proof
+index appendix, proof links on every claim line, snapshot tests, and
+link/anchor resolution checks (112 tests passing). Blocker rules, the local
+store, send adapters, the MCP server, and the Obsidian wrapper are built in
+subsequent steps.

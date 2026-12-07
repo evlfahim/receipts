@@ -11,6 +11,7 @@ export * from "./ports.js";
 export * from "./git.js";
 export * from "./proof.js";
 export * from "./collect.js";
+export * from "./render.js";
 
 export const CORE_NAME = "@receipts/core";
 
