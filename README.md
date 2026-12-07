@@ -109,15 +109,30 @@ npm run typecheck # type-check the workspace
   entry in the Proof index (`proofAnchor` / `proofLink`); tests assert both
   invariants over the full rendered document.
 - Blocked-claim metadata renders inline (`owner: … — unblock: …`), and
-  `unproven` claims are flagged `**UNPROVEN**` (blocker rules land in step 7).
+  `unproven` claims are flagged `**UNPROVEN**` (enforced by the blocker rules
+  below).
 - `options.statuses` (keyed by canonical ref string) marks stale/broken refs
   on their links (`⚠stale` / `✗broken`) so a verified note can be rendered
   with its verification results.
 
+## Blocker rules (packages/core/src/blocked.ts)
+
+- A blocked line must name an **owner**, an **unblock condition**, and carry
+  at least one **proof**. `checkBlockedClaim` reports one violation per
+  missing requirement; blank strings count as missing.
+- `applyBlockerRules(note)` checks the blocked section and returns a new note
+  with violating claims flagged `status: "unproven"` (rendered as
+  `**UNPROVEN**`); the input note is never mutated.
+- `verifyNote(note, ports, options)` runs both gates — blocker rules and
+  proof resolution — and fails (`ok: false`) when either fails, so an
+  unproven blocker can never ship silently even when every ref resolves.
+- The collector accepts `blocked` entries (`BlockedEntry[]`); incomplete
+  entries are flagged UNPROVEN at draft time and fail verification.
+
 ## Status
 
-Step 6 of 15: deterministic renderer implemented — three sections plus Proof
-index appendix, proof links on every claim line, snapshot tests, and
-link/anchor resolution checks (112 tests passing). Blocker rules, the local
-store, send adapters, the MCP server, and the Obsidian wrapper are built in
-subsequent steps.
+Step 7 of 15: blocker rules implemented — owner/unblock/proof required on
+every blocked line, violations flagged UNPROVEN and failing verification via
+`verifyNote`, collector wired to blocked entries (138 tests passing). The
+local store, send adapters, the MCP server, and the Obsidian wrapper are
+built in subsequent steps.

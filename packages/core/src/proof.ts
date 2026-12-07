@@ -18,8 +18,9 @@
  *
  * Pure logic over injected ports (Exec, Fs, Git) — no Node imports.
  */
+import { applyBlockerRules, type BlockerCheckResult } from "./blocked.js";
 import type { ExecPort, FsPort, GitPort } from "./ports.js";
-import { formatProofRef, type ProofRef, type ProofStatus } from "./types.js";
+import { formatProofRef, type Note, type ProofRef, type ProofStatus } from "./types.js";
 
 // ---------------------------------------------------------------------------
 // Result types
@@ -45,6 +46,18 @@ export interface VerificationReport {
   verified: ProofResolution[];
   stale: ProofResolution[];
   broken: ProofResolution[];
+}
+
+/** The outcome of verifying a full note: blocker rules plus proof refs. */
+export interface NoteVerification {
+  /** True when both gates pass: no blocker violations and no broken refs. */
+  ok: boolean;
+  /** The blocker-rule result (violations, flagged note). */
+  blockers: BlockerCheckResult;
+  /** The proof-resolution report. */
+  proofs: VerificationReport;
+  /** The blocker-checked note (violating claims flagged unproven). */
+  note: Note;
 }
 
 /** Ports the verifier needs: git for shas, fs for files/logs, exec for cmds. */
@@ -270,6 +283,33 @@ export async function verifyNoteProofs(
 ): Promise<VerificationReport> {
   const refs = note.sections.flatMap((section) => section.claims.flatMap((c) => c.proofs));
   return verifyProofs(refs, ports, options);
+}
+
+/**
+ * Verify a note end-to-end: blocker rules first, then proof resolution.
+ *
+ * The verification fails (`ok: false`) when either gate fails:
+ *
+ *   1. Blocker rules — every blocked line must name an owner, an unblock
+ *      condition, and a proof; violations flag the claim UNPROVEN.
+ *   2. Proof refs — every ref must resolve; any broken ref fails.
+ *
+ * The returned note is the blocker-checked note (violating claims flagged
+ * `status: "unproven"`), ready to render.
+ */
+export async function verifyNote(
+  note: Note,
+  ports: ProofVerifierPorts,
+  options: VerifyProofsOptions,
+): Promise<NoteVerification> {
+  const blockers = applyBlockerRules(note);
+  const proofs = await verifyNoteProofs(blockers.note, ports, options);
+  return {
+    ok: blockers.ok && proofs.ok,
+    blockers,
+    proofs,
+    note: blockers.note,
+  };
 }
 
 /** Render a verification report as human-readable lines (for CLI output). */

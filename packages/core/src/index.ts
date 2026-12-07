@@ -10,6 +10,7 @@ export * from "./types.js";
 export * from "./ports.js";
 export * from "./git.js";
 export * from "./proof.js";
+export * from "./blocked.js";
 export * from "./collect.js";
 export * from "./render.js";
 

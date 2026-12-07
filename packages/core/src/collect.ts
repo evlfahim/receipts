@@ -12,6 +12,30 @@ import type { ExecPort, FsPort, GitPort } from "./ports.js";
 import type { Claim, Note, ProofRef, Section } from "./types.js";
 
 // ---------------------------------------------------------------------------
+// Blocker entries
+// ---------------------------------------------------------------------------
+
+/**
+ * A blocker entry supplied to the collector: what is blocked, who owns it,
+ * what would unblock it, and the proof refs backing the claim.
+ *
+ * Owner, unblock, and at least one proof are required by the blocker rules;
+ * entries missing any of them are flagged UNPROVEN and fail verification.
+ */
+export interface BlockedEntry {
+  /** Stable id for the entry (unique within a note). */
+  id: string;
+  /** The blocked line's text. */
+  text: string;
+  /** Who owns unblocking this line. */
+  owner?: string | undefined;
+  /** What would unblock this line. */
+  unblock?: string | undefined;
+  /** Proof refs backing the claim; at least one is required. */
+  proofs?: readonly ProofRef[] | undefined;
+}
+
+// ---------------------------------------------------------------------------
 // Marker (last.json)
 // ---------------------------------------------------------------------------
 
@@ -91,6 +115,12 @@ export interface CollectOptions {
    * from the repo; when it is absent the run is a first run.
    */
   marker?: HandoffMarker | null;
+  /**
+   * Blocker entries for the "What's blocked" section. Entries missing an
+   * owner, an unblock condition, or a proof are flagged UNPROVEN (see
+   * `applyBlockerRules` in blocked.ts).
+   */
+  blocked?: readonly BlockedEntry[];
 }
 
 /** The collector result: a draft note plus the marker for the next run. */
@@ -150,11 +180,35 @@ export function buildChangedClaims(
 }
 
 /**
- * Build the "What's blocked" claims. The collector has no blocker source yet
- * (blocker rules land in step 7), so this is always empty for now.
+ * Build the "What's blocked" claims from blocker entries.
+ *
+ * Each entry becomes a blocked claim. Entries missing an owner, an unblock
+ * condition, or any proof are flagged `status: "unproven"` here so the
+ * renderer marks them; the blocker rules in `applyBlockerRules` (step 7)
+ * enforce the same requirement and fail verification on violations.
  */
-export function buildBlockedClaims(): Claim[] {
-  return [];
+export function buildBlockedClaims(
+  entries: readonly BlockedEntry[] = [],
+): Claim[] {
+  return entries.map((entry) => {
+    const owner = isPresent(entry.owner) ? entry.owner : undefined;
+    const unblock = isPresent(entry.unblock) ? entry.unblock : undefined;
+    const proofs = entry.proofs ?? [];
+    const complete = owner !== undefined && unblock !== undefined && proofs.length > 0;
+    return {
+      id: claimId("blocked", entry.id),
+      text: entry.text,
+      proofs: [...proofs],
+      status: complete ? undefined : ("unproven" as const),
+      owner,
+      unblock,
+    };
+  });
+}
+
+/** True when a string is present and not blank after trimming. */
+function isPresent(value: string | undefined): boolean {
+  return typeof value === "string" && value.trim().length > 0;
 }
 
 /**
@@ -265,7 +319,7 @@ export async function collectEvidence(
 
   // 4. Sections.
   const changedClaims = buildChangedClaims(evidence.commits, evidence.changedFiles);
-  const blockedClaims = buildBlockedClaims();
+  const blockedClaims = buildBlockedClaims(options.blocked ?? []);
   const pickupClaims = buildPickupClaims(results);
 
   // Test results double as changed-section evidence: a passing run proves
