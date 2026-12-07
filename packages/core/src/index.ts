@@ -14,6 +14,7 @@ export * from "./blocked.js";
 export * from "./collect.js";
 export * from "./store.js";
 export * from "./render.js";
+export * from "./send.js";
 
 export const CORE_NAME = "@receipts/core";
 

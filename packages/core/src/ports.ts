@@ -81,6 +81,50 @@ export interface FsPort {
 }
 
 // ---------------------------------------------------------------------------
+// Clipboard port
+// ---------------------------------------------------------------------------
+
+/**
+ * The Clipboard port: write text to the system clipboard.
+ * Implementations wrap platform clipboard tooling (pbcopy / xclip /
+ * Electron clipboard); the core never touches them directly.
+ */
+export interface ClipboardPort {
+  /** Replace the clipboard contents with `text`. */
+  writeText(text: string): Promise<void>;
+}
+
+// ---------------------------------------------------------------------------
+// Http port
+// ---------------------------------------------------------------------------
+
+/** Options for `HttpPort.post`. */
+export interface HttpRequestOptions {
+  /** Request headers, e.g. `content-type`. */
+  headers?: Record<string, string>;
+  /** Abort after this many milliseconds. */
+  timeoutMs?: number;
+}
+
+/** Result of an HTTP request. Non-2xx statuses are data, never thrown. */
+export interface HttpResponse {
+  /** HTTP status code. */
+  status: number;
+  /** Response body (truncated by the adapter if it chooses). */
+  body: string;
+}
+
+/**
+ * The Http port: the only network surface the core has. Implementations
+ * (fetch-based, allowlist-enforcing) are constructed by adapters; the
+ * outbound allowlist in send.ts gates every call.
+ */
+export interface HttpPort {
+  /** POST `body` to `url`; never throws for non-2xx statuses. */
+  post(url: string, body: string, options?: HttpRequestOptions): Promise<HttpResponse>;
+}
+
+// ---------------------------------------------------------------------------
 // Git port
 // ---------------------------------------------------------------------------
 

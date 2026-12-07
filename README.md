@@ -145,10 +145,29 @@ npm run typecheck # type-check the workspace
   marker's `headSha`, a second run reports only work committed since the
   first handoff (proven by fixture-repo tests).
 
+## Send adapters (packages/core/src/send.ts)
+
+- One `SendPort` seam with four adapters, all pure over injected ports:
+  - `createClipboardSend` — writes the rendered note through a `ClipboardPort`.
+  - `createFileSend` — writes `HANDOFF.md` (or any path) through the Fs port.
+  - `createObsidianSend` — converts proof links to wikilinks
+    (`[git:sha](#proof-git-sha)` → `[[git:sha|proof-git-sha]]` via
+    `toObsidianWikilinks`) and writes into the vault.
+  - `createWebhookSend` / `createMailtoSend` — POST through an `HttpPort`;
+    non-2xx responses are errors, never silent.
+- **Outbound allowlist**: webhook/mailto targets are checked with
+  `isUrlAllowed` (normalized scheme/host/port, prefix entries allowed);
+  non-allowlisted targets are skipped and reported, never sent.
+- **`--dry-run` is the default**: `sendNote` renders the note but invokes no
+  transport unless `dryRun: false` is passed explicitly. Every target reports
+  `{ sent, dryRun, skipped? }`; one failing target never aborts the others.
+- New ports: `ClipboardPort` (writeText) and `HttpPort` (post, non-2xx as
+  data) join Exec/Fs/Git in `ports.ts`.
+
 ## Status
 
-Step 8 of 15: local store implemented — append-only JSONL event log and
-atomically written `last.json` marker under `.handoff/`, with fixture-repo
-tests proving a second run reports only new work (149 tests passing). The
-send adapters, the MCP server, and the Obsidian wrapper are built in
-subsequent steps.
+Step 9 of 15: send adapters implemented — clipboard, file write, Obsidian
+wikilink export, and webhook/mailto behind one Send port, with an outbound
+allowlist and dry-run as the default (169 tests passing, all transports
+faked). The CLI `send` command wiring lands in step 11; the MCP server and
+Obsidian wrapper follow in steps 12–13.
