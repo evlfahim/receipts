@@ -34,7 +34,7 @@ Core lives in packages/core with no Node-only or DOM imports in the domain layer
 
 ## Steps
 - [x] 1. Scaffold the monorepo: npm init, tsconfig for ESM, packages/core + packages/cli + plugin dirs, Vitest wired to `npm test`, and one passing smoke test asserting the core barrel imports cleanly
-- [ ] 2. Define the Claim / Proof / Section / Note types in packages/core/src/types.ts with hand-rolled validators (no zod) and unit tests covering accept, reject, and malformed-ref cases
+- [x] 2. Define the Claim / Proof / Section / Note types in packages/core/src/types.ts with hand-rolled validators (no zod) and unit tests covering accept, reject, and malformed-ref cases
 - [ ] 3. Implement the Exec and Fs ports plus a git adapter (rev-parse, log, diff --name-only, status --porcelain) behind an injectable runner, tested against a fixture repo created in a tmp dir
 - [ ] 4. Implement the proof resolver and verifier for git:sha, file:line, cmd:exit, and log:path#L12 refs, classifying each as verified | stale | broken, with tests asserting a broken ref fails verification
 - [ ] 5. Implement the evidence collector that reads commits since the .handoff/last.json marker, changed files, and captured test command results into a draft Note object, with tests for first-run and incremental runs
