@@ -37,8 +37,21 @@ npm run build     # compile packages/core and packages/cli
 npm run typecheck # type-check the workspace
 ```
 
+## Domain types (packages/core/src/types.ts)
+
+- `ProofRef` — one of `git:<sha>`, `file:<path>:<line>`, `cmd:<exit>:<command>`,
+  `log:<path>#L<line>`; parse with `parseProofRef`, render with `formatProofRef`.
+- `Claim` — a line of the note with one or more proof refs; blocked claims must
+  also carry `owner` and `unblock` (`validateBlockedClaim`).
+- `Section` — one of the fixed ids `changed | blocked | pickup | proof-index`.
+- `Note` — versioned document with `generatedAt`, `branch`, and sections in
+  canonical order.
+- All validators are hand-rolled (no zod) and return
+  `ValidationResult<T>` (`{ ok, value } | { ok, errors }`) instead of throwing.
+
 ## Status
 
-Step 1 of 15: monorepo scaffolded, Vitest wired, core barrel smoke test
-passing. The evidence collector, proof verifier, renderer, send adapters,
-MCP server, and Obsidian wrapper are built in subsequent steps.
+Step 2 of 15: Claim / Proof / Section / Note types with hand-rolled validators
+and unit tests (accept, reject, malformed-ref cases) are in place. The evidence
+collector, proof verifier, renderer, send adapters, MCP server, and Obsidian
+wrapper are built in subsequent steps.

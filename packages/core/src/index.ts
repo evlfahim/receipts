@@ -6,6 +6,8 @@
  * Exec, Fs, Git, Clipboard, and Http port interfaces (added in later steps).
  */
 
+export * from "./types.js";
+
 export const CORE_NAME = "@receipts/core";
 
 /** Version of the core package, kept in sync with package.json. */
