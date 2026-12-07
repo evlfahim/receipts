@@ -278,7 +278,12 @@ describe("store (real fixture repo)", () => {
     const git = createGitAdapter(realExec);
     const ports = { fs: realFs, git, exec: fakeExecByLabel(TEST_SCRIPT) };
 
-    // Second collect: the marker from the first run scopes the evidence.
+    // New work lands after the first handoff was recorded.
+    await writeFile(join(repoDir, "e.txt"), "five\n");
+    const newWorkSha = await commitAll(repoDir, "new work after handoff");
+
+    // Second collect: the marker from the first run scopes the evidence, so
+    // only the new commit is reported — not the earlier fixture commits.
     const second = await collectEvidence(ports, {
       cwd: repoDir,
       generatedAt: "2026-12-07T13:00:00Z",
@@ -288,13 +293,13 @@ describe("store (real fixture repo)", () => {
     const changed = second.note.sections[0]!;
     const commitClaims = changed.claims.filter((c) => c.id.startsWith("commit:"));
     expect(commitClaims).toHaveLength(1);
-    expect(commitClaims[0]?.text).toBe("third commit");
+    expect(commitClaims[0]?.text).toBe("new work after handoff");
 
     await recordHandoff(realFs, repoDir, second.note, second.marker);
 
-    // Marker advanced to HEAD; the log now holds both drafts, append-only.
+    // Marker advanced to the new HEAD; the log now holds both drafts, append-only.
     const marker = parseMarker(await readFile(join(repoDir, MARKER_PATH), "utf8"));
-    expect(marker?.headSha).toBe(headSha);
+    expect(marker?.headSha).toBe(newWorkSha);
     const events = await readEventLog(realFs, repoDir);
     expect(events.map((e) => e.at)).toEqual(["2026-12-07T12:00:00Z", "2026-12-07T13:00:00Z"]);
 

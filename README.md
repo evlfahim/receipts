@@ -94,7 +94,7 @@ npm run typecheck # type-check the workspace
 - First run (no marker) reports the whole reachable history; an incremental
   run reports only commits since the marker's `headSha`.
 - The result includes the `HandoffMarker` the next run should write, so the
-  store stays idempotent (the store itself lands in step 8).
+  store stays idempotent (see the local store section below).
 - Deterministic: the same repo state, marker, timestamp, and command results
   produce byte-identical notes (asserted by tests).
 
@@ -129,10 +129,26 @@ npm run typecheck # type-check the workspace
 - The collector accepts `blocked` entries (`BlockedEntry[]`); incomplete
   entries are flagged UNPROVEN at draft time and fail verification.
 
+## Local store (packages/core/src/store.ts)
+
+- **Append-only JSONL event log** at `.handoff/events.jsonl`: every recorded
+  handoff appends a `draft` event (`appendEvent` / `formatEvent` /
+  `parseEvent`); `readEventLog` / `parseEventLog` skip malformed or truncated
+  lines instead of failing, so a crash mid-write never breaks reads.
+- **Atomic marker**: `writeMarker` serializes the `HandoffMarker` to a temp
+  file and renames it over `.handoff/last.json`, so a reader never observes a
+  partially written marker and no temp files are left behind.
+- `recordHandoff(fs, cwd, note, marker)` appends the draft event and advances
+  the marker in one call — safe to re-run: events only accumulate and the
+  marker write is atomic.
+- Idempotent coverage: because the collector scopes git evidence to the
+  marker's `headSha`, a second run reports only work committed since the
+  first handoff (proven by fixture-repo tests).
+
 ## Status
 
-Step 7 of 15: blocker rules implemented — owner/unblock/proof required on
-every blocked line, violations flagged UNPROVEN and failing verification via
-`verifyNote`, collector wired to blocked entries (138 tests passing). The
-local store, send adapters, the MCP server, and the Obsidian wrapper are
-built in subsequent steps.
+Step 8 of 15: local store implemented — append-only JSONL event log and
+atomically written `last.json` marker under `.handoff/`, with fixture-repo
+tests proving a second run reports only new work (149 tests passing). The
+send adapters, the MCP server, and the Obsidian wrapper are built in
+subsequent steps.
