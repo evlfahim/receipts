@@ -40,7 +40,7 @@ Core lives in packages/core with no Node-only or DOM imports in the domain layer
 - [x] 5. Implement the evidence collector that reads commits since the .handoff/last.json marker, changed files, and captured test command results into a draft Note object, with tests for first-run and incremental runs
 - [x] 6. Implement the deterministic renderer for the three sections plus the Proof index appendix, with snapshot tests and a check that every rendered line ends with its proof link
 - [x] 7. Implement blocker rules requiring owner, unblock condition, and proof on any blocked line, flagging violations as UNPROVEN and making them fail verification; add tests for both pass and fail paths
-- [ ] 8. Implement the local store: append-only JSONL event log and last.json marker written atomically under .handoff/, with tests proving a second run reports only new work
+- [x] 8. Implement the local store: append-only JSONL event log and last.json marker written atomically under .handoff/, with tests proving a second run reports only new work
 - [ ] 9. Implement the send adapters behind one Send port — clipboard, file write to HANDOFF.md, Obsidian wikilink export, and webhook/mailto — with an outbound allowlist and --dry-run as the default; test each with a fake transport
 - [ ] 10. Implement the redaction pass that scrubs secret-looking strings from diffs and commit messages before render, tested with a fixture containing an AWS key and a private key block
 - [ ] 11. Build the CLI (draft | verify | render | send | watch) with --dry-run default, --json output, and correct exit codes; verify with `node packages/cli/dist/index.js draft --help` and a full test run
