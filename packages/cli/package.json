@@ -1,0 +1,16 @@
+{
+  "name": "@receipts/cli",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Receipts CLI: draft | verify | render | send | watch",
+  "bin": {
+    "receipts": "./dist/index.js"
+  },
+  "scripts": {
+    "build": "tsc -b"
+  },
+  "dependencies": {
+    "@receipts/core": "0.1.0"
+  }
+}

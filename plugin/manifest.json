@@ -1,0 +1,10 @@
+{
+  "manifestVersion": "1.0",
+  "id": "receipts",
+  "name": "Receipts",
+  "version": "0.1.0",
+  "minAppVersion": "1.0.0",
+  "description": "Sidebar view of .handoff/*.md notes with 'Verify links' and 'Post now' commands. Thin wrapper around @receipts/core — no domain logic.",
+  "author": "Receipts",
+  "isDesktopOnly": false
+}
