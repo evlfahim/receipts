@@ -79,10 +79,29 @@ npm run typecheck # type-check the workspace
 - `verifyNoteProofs(note, ...)` collects every proof across all sections;
   `formatVerificationReport` renders CLI-ready lines.
 
+## Evidence collector (packages/core/src/collect.ts)
+
+- `collectEvidence(ports, options)` reads the `.handoff/last.json` marker
+  (`readMarker` / `parseMarker` / `formatMarker`), collects git evidence
+  since the marker via the Git port, runs the configured test commands
+  through the Exec port, and assembles a draft `Note`:
+  - **What changed** — one claim per commit (proof `git:<shortSha>`) plus
+    one claim per changed file (proof `file:<path>:1`).
+  - **What's blocked** — empty until blocker rules land (step 7).
+  - **What to pick up** — one claim per failing test command (proof
+    `cmd:<exit>:<command>`).
+  - **Proof index** — one claim per unique proof ref in the note.
+- First run (no marker) reports the whole reachable history; an incremental
+  run reports only commits since the marker's `headSha`.
+- The result includes the `HandoffMarker` the next run should write, so the
+  store stays idempotent (the store itself lands in step 8).
+- Deterministic: the same repo state, marker, timestamp, and command results
+  produce byte-identical notes (asserted by tests).
+
 ## Status
 
-Step 4 of 15: proof resolver and verifier implemented for all four ref kinds
-with verified/stale/broken classification, tested against fake ports and a
-real fixture repo in the OS temp folder (83 tests passing). The evidence
-collector, renderer, send adapters, MCP server, and Obsidian wrapper are
-built in subsequent steps.
+Step 5 of 15: evidence collector implemented — marker-aware git collection,
+captured test results, and a draft Note with proof refs on every claim,
+tested for first-run and incremental runs against a real fixture repo in the
+OS temp folder (95 tests passing). The renderer, send adapters, MCP server,
+and Obsidian wrapper are built in subsequent steps.
